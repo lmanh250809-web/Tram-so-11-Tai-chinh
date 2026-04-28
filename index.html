@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>🏆 Trạm số 11 · Dashboard Tài Chính</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body id="mainBody">
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-icon"><i class="fas fa-chart-pie"></i></div>
+        <h2>Trạm số 11</h2>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="sidebar-btn active" data-tab="dashboard"><i class="fas fa-chart-line"></i> <span>Theo dõi mục tiêu</span></button>
+        <button class="sidebar-btn" data-tab="finance"><i class="fas fa-wallet"></i> <span>Tài chính cá nhân</span></button>
+        <div class="sidebar-divider"></div>
+        <button class="sidebar-btn" id="overviewBtn"><i class="fas fa-info-circle"></i> <span>Tổng quan hệ thống</span></button>
+        <button class="sidebar-btn" id="knowledgeBtn"><i class="fas fa-book-open"></i> <span>Kiến thức tài chính</span></button>
+      </nav>
+      <div class="sidebar-footer"><span class="version">v2.0 · STEM</span></div>
+    </aside>
+    <main class="main-content">
+      <!-- TAB DASHBOARD -->
+      <div id="dashboardTab" class="tab-content active">
+        <div class="dashboard">
+          <div class="dashboard-header">
+            <div class="header-title">
+              <h1><i class="fas fa-chart-pie" style="color:#0f766e;"></i> Theo dõi mục tiêu <span class="badge-pro">PRO</span></h1>
+              <p style="color:#475569; margin-top:6px; font-weight:500;">Lãi kép · Mô phỏng đa kịch bản · Cấp số thực chiến</p>
+            </div>
+            <div class="date-badge"><i class="far fa-calendar-alt"></i> <span id="currentDate"></span></div>
+          </div>
+          <div class="grid-2col">
+            <div class="card" id="inputCard">
+              <div class="card-header"><i class="fas fa-sliders-h"></i><h3>Thiết lập mục tiêu</h3></div>
+              <div class="input-group">
+                <div class="input-row"><label><i class="fas fa-bullseye"></i> Mục tiêu (VND)</label><input type="text" id="target" class="currency-input" placeholder="200.000.000"></div>
+                <div class="input-row"><label><i class="fas fa-piggy-bank"></i> Tiết kiệm / tháng</label><input type="text" id="monthlySave" class="currency-input" placeholder="3.500.000"></div>
+                <div class="input-row"><label><i class="fas fa-university"></i> Ngân hàng</label><select id="bankSelect"><option value="6.0">BIDV (6.0%)</option><option value="5.8">Agribank (5.8%)</option><option value="6.2">VietinBank (6.2%)</option><option value="7.0">ABBank (7.0%)</option><option value="6.0">Vietcombank (6.0%)</option><option value="6.8" selected>Techcombank (6.8%)</option><option value="7.2">MB Bank (7.2%)</option></select></div>
+                <div class="input-row"><label><i class="fas fa-percent"></i> Lãi suất (%/năm) <i class="fas fa-question-circle tooltip-icon" title="Lãi suất ngân hàng không cố định, hãy kiểm tra trước khi nhập"></i></label><input type="number" id="interestRate" value="6.8" step="0.1" min="0"></div>
+                <div class="input-row"><label><i class="fas fa-calendar-alt"></i> Thời gian (tháng)</label><input type="number" id="months" value="48" step="1" min="1"></div>
+                <div class="input-row"><label><i class="fas fa-fire"></i> Lạm phát (%/năm)</label><input type="number" id="inflationRate" value="3.2" step="0.1" min="0"></div>
+                <div style="display:flex; gap:12px; margin-top:8px;">
+                  <button class="btn-secondary" id="reverseCalcBtn"><i class="fas fa-calculator"></i> Tính ngược</button>
+                  <button class="btn-primary" id="calculateBtn"><i class="fas fa-sync-alt"></i> Cập nhật</button>
+                </div>
+                <div id="validationMessage" class="validation-message"></div>
+              </div>
+            </div>
+            <div class="card" id="statsCard">
+              <div class="card-header"><i class="fas fa-chart-bar"></i><h3>Tổng quan & tiến độ</h3></div>
+              <div style="display:flex; flex-direction:column; gap:18px;">
+                <div style="display:flex; justify-content:space-between;">
+                  <div><div style="color:#475569; font-size:0.9rem;">Tổng tích lũy (CSN)</div><div class="stat-value-large" id="compoundFV">—</div></div>
+                  <div><div style="color:#475569; font-size:0.9rem;">Mục tiêu sau LP</div><div class="stat-value-large" id="inflatedTarget">—</div></div>
+                </div>
+                <div class="progress-bar-container"><div style="display:flex; justify-content:space-between; font-weight:600;"><span>📊 Tiến độ</span><span id="progressPercent">0%</span></div><div class="progress-bar-bg"><div class="progress-fill" id="progressFill"></div></div></div>
+                <div><div style="font-weight:600; margin-bottom:12px;"><i class="far fa-clock"></i> Mốc thời gian</div><div id="timelineContainer">—</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="grid-2col">
+            <div class="card level-panel">
+              <div class="card-header"><i class="fas fa-trophy"></i><h3>Cấp độ chinh phục</h3></div>
+              <div style="display:flex; align-items:center; gap:18px;"><div style="font-size:3.5rem;" id="levelIcon">💰</div><div><div style="font-weight:800; font-size:1.5rem;" id="levelTitle">Level 1</div><div style="color:#475569;" id="levelDesc">Bắt đầu tiết kiệm</div></div></div>
+              <div class="progress-bar-container" style="margin-top:20px;"><div class="progress-bar-bg"><div class="progress-fill" id="levelProgressFill"></div></div></div>
+              <div id="gamificationMessage" style="margin-top:16px;"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><i class="fas fa-university"></i><h3>So sánh ngân hàng</h3></div>
+              <div id="bankComparisonContainer">—</div>
+              <p style="margin-top:12px; font-size:0.85rem; color:#64748b;"><i class="fas fa-info-circle"></i> Dựa trên gửi đều hàng tháng</p>
+            </div>
+          </div>
+          <div class="grid-1col">
+            <div class="card">
+              <div class="card-header"><i class="fas fa-sliders-h"></i><h3>Mô phỏng What‑if</h3></div>
+              <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:24px;">
+                <div class="slider-container"><label>🏦 Lãi suất <span id="whatIfRateVal">6.8%</span></label><input type="range" id="whatIfRate" min="0" max="15" step="0.1" value="6.8"></div>
+                <div class="slider-container"><label>📉 Lạm phát <span id="whatIfInfVal">3.2%</span></label><input type="range" id="whatIfInf" min="0" max="10" step="0.1" value="3.2"></div>
+                <div class="slider-container"><label>💰 Tiết kiệm/tháng <span id="whatIfSaveVal">3.500.000</span></label><input type="range" id="whatIfSave" min="0" max="10000000" step="100000" value="3500000"></div>
+              </div>
+              <div id="whatIfInsight" class="insight-box" style="margin-top:16px;">Kéo slider để xem tác động.</div>
+            </div>
+          </div>
+          <div class="grid-2col">
+            <div class="card" id="chartCard">
+              <div class="card-header"><i class="fas fa-chart-line"></i><h3>Hành trình tích lũy</h3></div>
+              <canvas id="savingsChart" style="max-height:250px;"></canvas>
+              <div class="insight-box" id="chartInsight">Vui lòng nhập đầy đủ thông tin và nhấn "Cập nhật".</div>
+            </div>
+            <!-- ========== CARD MÔ PHỎNG ĐA KỊCH BẢN MỚI ========== -->
+            <div class="card" id="scenarioCard">
+              <div class="card-header"><i class="fas fa-robot"></i><h3>Mô phỏng đa kịch bản</h3></div>
+              <div style="display:flex; gap:12px; margin-bottom:16px; align-items:center; flex-wrap:wrap;">
+                <label style="font-weight:600;">Mức biến động lãi suất:</label>
+                <select id="volatilitySelect" style="padding:8px 16px; border-radius:20px; border:1px solid #cbd5e1;">
+                  <option value="1">Thấp (±1%)</option>
+                  <option value="2" selected>Trung bình (±2%)</option>
+                  <option value="3">Cao (±3%)</option>
+                </select>
+              </div>
+              <canvas id="scenarioChart" style="max-height:250px;"></canvas>
+              <div id="scenarioSummary" style="margin-top:16px;"></div>
+              <div id="scenarioInsight" class="insight-box" style="margin-top:12px; font-size:0.9rem;"></div>
+            </div>
+          </div>
+          <div class="card" style="background:#e0f2f1;" id="reverseCalcCard">
+            <div style="display:flex; align-items:center; gap:20px;">
+              <i class="fas fa-arrow-left" style="font-size:2rem; color:#0f766e;"></i>
+              <div><div style="font-weight:600;">Kế hoạch tiết kiệm ngược</div><div style="font-size:1.8rem; font-weight:700;" id="reverseResultText">Nhập mục tiêu, thời gian, lãi suất</div></div>
+              <button id="applyReverseBtn" style="margin-left:auto; background:#0f766e; color:white; border:none; padding:10px 20px; border-radius:40px; display:none;">Áp dụng</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB TÀI CHÍNH CÁ NHÂN -->
+      <div id="financeTab" class="tab-content">
+        <div class="dashboard">
+          <div class="dashboard-header">
+            <div class="header-title">
+              <h1><i class="fas fa-wallet" style="color:#0f766e;"></i> Tài chính cá nhân</h1>
+              <p style="color:#475569; margin-top:6px; font-weight:500;">Quản lý thu nhập · Chi tiêu · Phân tích thông minh</p>
+            </div>
+            <div class="date-badge"><i class="far fa-calendar-alt"></i> <span id="currentDateFinance"></span></div>
+          </div>
+          <div class="grid-1col">
+            <div class="card" style="padding:20px;">
+              <div class="card-header"><i class="fas fa-book"></i><h3>Sổ tay chi tiêu</h3></div>
+              
+              <!-- HÀNG NÚT THÁNG (MỚI) -->
+              <div style="display:flex; gap:8px; margin-bottom:16px; align-items:center; flex-wrap:wrap;">
+                <input type="month" id="expenseMonthSelector" style="padding:8px 12px; border-radius:20px; border:1px solid #dae2ed;">
+                <button class="btn-secondary" id="saveMonthBtn" style="padding:8px 16px;"><i class="fas fa-save"></i> Lưu</button>
+                <button class="btn-secondary" id="loadMonthBtn" style="padding:8px 16px;"><i class="fas fa-folder-open"></i> Tải</button>
+                <button class="btn-secondary" id="resetMonthBtn" style="padding:8px 16px;"><i class="fas fa-undo-alt"></i> Reset</button>
+                <button class="btn-secondary" id="demoExpenseBtn" style="padding:8px 16px;"><i class="fas fa-flask"></i> Demo</button>
+              </div>
+
+              <div class="expense-section-title"><i class="fas fa-arrow-up"></i> Thu nhập</div>
+              <div class="expense-grid">
+                <div class="input-row"><label>💼 Lương cố định</label><input type="text" id="salaryInput" class="currency-input" placeholder="0"></div>
+                <div class="input-row"><label>🎁 Thưởng</label><input type="text" id="bonusInput" class="currency-input" placeholder="0"></div>
+                <div class="input-row"><label>✨ Thu nhập thêm</label><input type="text" id="extraInput" class="currency-input" placeholder="0"></div>
+              </div>
+              <div class="expense-section-title"><i class="fas fa-arrow-down"></i> Chi tiêu</div>
+              <div class="expense-grid">
+                <div class="input-row"><label>🍜 Nhu cầu thiết yếu</label><input type="text" id="foodInput" class="currency-input" placeholder="0"></div>
+                <div class="input-row"><label>⚡ Hóa đơn & tiện ích</label><input type="text" id="utilityInput" class="currency-input" placeholder="0"></div>
+                <div class="input-row"><label>🏠 Nhà ở & sinh hoạt</label><input type="text" id="rentInput" class="currency-input" placeholder="0"></div>
+                <div class="input-row"><label>🎓 Giáo dục & phát triển</label><input type="text" id="studyInput" class="currency-input" placeholder="0"></div>
+                <div class="input-row"><label>🎮 Giải trí & cá nhân</label><input type="text" id="entertainmentInput" class="currency-input" placeholder="0"></div>
+                <div class="input-row"><label>🚑 Dự phòng & phát sinh</label><input type="text" id="emergencyInput" class="currency-input" placeholder="0"></div>
+              </div>
+              <div class="summary-row">
+                <span>Tổng thu: <strong id="totalIncomeDisplay">0</strong></span>
+                <span>Tổng chi: <strong id="totalExpenseDisplay">0</strong></span>
+                <span>Số dư: <strong id="netBalanceDisplay">0</strong></span>
+              </div>
+              <div style="height:250px; margin:16px 0;"><canvas id="expensePieChart"></canvas></div>
+              
+              <!-- BIỂU ĐỒ CỘT SO SÁNH CÁC THÁNG (MỚI) -->
+              <div style="margin-top:20px;">
+                <h4 style="margin-bottom:10px; color:#0f766e;"><i class="fas fa-chart-bar"></i> So sánh các tháng đã lưu</h4>
+                <canvas id="monthlyBarChart" style="max-height:200px;"></canvas>
+              </div>
+              
+              <div id="expenseInsight" class="insight-box" style="font-size:0.9rem;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- TOUR ELEMENTS -->
+  <div id="tourOverlay" class="tour-overlay" style="display: none;"></div>
+  <div id="tourTooltip" class="tour-tooltip" style="display: none;"></div>
+  <button class="floating-btn" id="helpButton" title="Xem hướng dẫn"><i class="fas fa-question"></i></button>
+  <button class="floating-btn" id="calcToggleBtn" title="Máy tính"><i class="fas fa-calculator"></i></button>
+
+  <!-- CALCULATOR POPUP -->
+  <div class="calc-popup" id="calcPopup">
+    <div class="calc-display" id="calcDisplay">0</div>
+    <div class="calc-buttons">
+      <button class="calc-btn" data-val="7">7</button><button class="calc-btn" data-val="8">8</button><button class="calc-btn" data-val="9">9</button><button class="calc-btn operator" data-val="/">÷</button>
+      <button class="calc-btn" data-val="4">4</button><button class="calc-btn" data-val="5">5</button><button class="calc-btn" data-val="6">6</button><button class="calc-btn operator" data-val="*">×</button>
+      <button class="calc-btn" data-val="1">1</button><button class="calc-btn" data-val="2">2</button><button class="calc-btn" data-val="3">3</button><button class="calc-btn operator" data-val="-">−</button>
+      <button class="calc-btn" data-val="0">0</button><button class="calc-btn" data-val=".">.</button><button class="calc-btn operator" data-val="=">=</button><button class="calc-btn operator" data-val="+">+</button>
+      <button class="calc-btn" data-val="C" style="grid-column:span 2;">C</button><button class="calc-btn" data-val="%">%</button>
+    </div>
+  </div>
+
+  <!-- MODAL POPUP -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-card">
+      <button class="modal-close" id="modalClose">&times;</button>
+      <div class="modal-content" id="modalContent"></div>
+    </div>
+  </div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
